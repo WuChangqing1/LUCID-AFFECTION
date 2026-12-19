@@ -72,7 +72,7 @@ def make(destination):
             chapters.append(dict(id=cid, day=1, v=cid.upper(), group=g, main=ids,
                                  title='组件测试 '+cid, lead='故事' if cid=='seed' else '试听',
                                  body='下方播放的是合成的校验信号。', thought='在几个版本间切换。',
-                                 quote='', change='检验播放与拖动。', lyrics='初稿'))
+                                 quote='', change='检验播放与拖动。'))
             for key in ids:
                 url = 'media/'+key+'.mp3'
                 (out/url).write_bytes(samples[len(tracks) % 2])
@@ -84,7 +84,7 @@ def make(destination):
     line = [[i*.25, 64+(i%6), .19, int(i%24==0)] for i in range(96)]
     data = dict(chapters=chapters, tracks=tracks, groups=['阶段 '+str(n)for n in range(1,7)],
                 studies=studies, scores={s:test_pdf() for s in [*studies,'r4g','r5g','r3a']},
-                round2={str(n):study(n,True) for n in (4,5)}, lyrics={'初稿':'排版测试'},
+                round2={str(n):study(n,True) for n in (4,5)}, lyrics='排版测试',
                 journal=[[1,'seed','开始','试听测试','生成校验音']],
                 piece=dict(parts=parts,line=line,hooks=[6,12,18,22],curve=[i/100 for i in range(100)],
                            piano=['第二条测试信号。']*8,chords=[[0,'TEST']]))

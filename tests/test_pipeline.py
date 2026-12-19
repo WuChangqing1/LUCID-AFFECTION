@@ -54,10 +54,21 @@ class PipelineTests(unittest.TestCase):
     def test_both_web_editions(self):
         bundle = self.root / 'bundle'
         make(bundle)
+        source = bundle / 'data.json'
+        data = json.loads(source.read_text('utf-8'))
+        data['lyrics'] = {'first': 'DRAFT_TO_EXCLUDE', 'last': 'CURRENT_READING_TEXT'}
+        data['chapters'][0]['lyrics'] = 'LEGACY_EDITION'
+        source.write_text(json.dumps(data), encoding='utf-8')
+        original = source.read_bytes()
         page = self.root / 'single.html'
         site = self.root / 'site'
         manifest = build(bundle, site, single=page)
-        data = json.loads((bundle / 'data.json').read_text('utf-8'))
+        self.assertEqual(source.read_bytes(), original)
+        for document in [page, site / 'index.html']:
+            output = document.read_text('utf-8')
+            self.assertNotIn('DRAFT_TO_EXCLUDE', output)
+            self.assertNotIn('LEGACY_EDITION', output)
+            self.assertIn('CURRENT_READING_TEXT', output)
         count = len(data['tracks'])
         self.assertEqual(len(manifest.splitlines()), count + 1)
         self.assertEqual(page.read_bytes().count(b'id="mp3-'), count)

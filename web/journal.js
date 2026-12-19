@@ -30,18 +30,37 @@ function prose(text){
 }
 const searchKey=text=>typeset(text).toLowerCase().replace(/\s/g,'');
 function row(id,lib=false){
- const t=track[id],sub=t.guide?'AI 歌声合成　'+t.guide:t.hint;
+ const t=track[id],sub=id==='seed'?'':t.guide?'AI 歌声合成　'+t.guide:t.hint;
  return `<button class="record" data-audio="${id}" aria-label="播放 ${typeset(chap[t.c].v)} ${typeset(t.title)}"><span class="play">${svg('play')}</span><span class="rname"><b>${esc(typeset(t.title))}</b>${sub?`<small class="${t.guide?'ai':''}">${esc(typeset(sub))}</small>`:''}</span>${!lib?mini(t):''}<span class="kind">${t.bpm?t.bpm+' BPM':t.kind}</span><time>${time(Math.round(t.duration))}</time></button>`
 }
 function mark(id){return track[id].marks.map(([sec,label],k)=>`<button data-mark="${id}" data-start="${sec}" title="${time(sec)}　${typeset(label)}">${esc(typeset(label))}</button>`).join('')}
+// The timeline and the credits read the same opening. Preserve authored line
+// breaks and emphasis, leaving the manuscript and timed lyrics untouched.
+function opening(c,heading='h4'){
+ const label=title=>'<'+heading+' class="three">'+esc(title)+'</'+heading+'>';
+ const paragraphs=text=>text.split('\n\n').map(stanza=>{
+  const lines=stanza.split('\n').map(line=>prose(line).replace(/\*([^*]+)\*/g,'<em>$1</em>'));
+  return '<p>'+lines.join('<br>')+'</p>'
+ }).join('');
+ const dedication=(c.dedication||[]).map(line=>'<span>'+esc(line)+'</span>').join('');
+ return label(c.lead)+paragraphs(c.body)
+  +label('想法')+paragraphs(c.thought)
+  +(c.quote?'<blockquote>'+prose(c.quote)+'</blockquote>':'')
+  +label('动机')+(c.motifIntro?paragraphs(c.motifIntro):'')
+  +'<div class="melody">'+DB.labels.notation0+'</div>'+paragraphs(c.change)
+  +(dedication?'<div class="dedication">'+dedication+'</div>':'')
+}
+const creditOpening=$('#credits [data-opening]');
+if(creditOpening)creditOpening.innerHTML=opening(chap.seed,'h3');
 function article(c,i){
  let rest=T.filter(x=>x.c===c.id&&!c.main.includes(x.id)),extra=rest.length;
- const part=c.id==='seed'?'<div class="melody">'+DB.labels.notation0+'</div>':c.id==='phrase'?'<div class="melody">'+DB.labels.notation1.replace(/[ 　]*·[ 　]*/g,'　')+'</div>':'';
+ const part=c.id==='phrase'?'<div class="melody">'+DB.labels.notation1.replace(/[ 　]*·[ 　]*/g,'　')+'</div>':'';
  return `<article id="c-${c.id}" class="appear" data-group="${c.group}"><div class="stamp"><b>${typeset(c.v)}</b><span>${num(i+1)}</span><time>2026年12月${c.day}日</time></div>
- <h3>${prose(c.title)}</h3><h4 class="${c.id==='seed'?'three':''}">${prose(c.lead)}</h4><p>${prose(c.body)}</p>${c.id==='seed'?'<h4 class="three">想法</h4><p>'+prose(c.thought)+'</p>':''}${c.quote?`<blockquote><small>随记</small>${prose(c.quote)}</blockquote>`:''}${c.id==='seed'?'<h4 class="three">动机</h4>':''}${part}<p>${prose(c.change)}</p>
+ <h3>${prose(c.title)}</h3>
+ ${c.id==='seed'?opening(c):`<h4>${prose(c.lead)}</h4><p>${prose(c.body)}</p>${c.quote?`<blockquote><small>随记</small>${prose(c.quote)}</blockquote>`:''}${part}<p>${prose(c.change)}</p>`}
  <div class="records">${c.main.map(id=>row(id)).join('')}<div class="more" id="more-${c.id}" hidden>${rest.map(t=>row(t.id)).join('')}</div></div>
  <div class="marks" id="marks-${c.id}">${mark(c.main[0])}</div>
- <div class="rowfoot">${extra?`<button class="minor open" data-more="${c.id}" data-total="${extra}" aria-expanded="false">${svg('plus')}另有 ${extra} 条录音</button>`:''}${c.lyrics?`<button class="minor" data-poem="${c.lyrics}">${svg('book')}查看歌词</button>`:''}${['v42','v5','phrase','v41'].includes(c.id)?`<button class="minor" data-compare="${c.id}">${svg('route')}同位置切换对比</button>`:''}</div>
+ <div class="rowfoot">${extra?`<button class="minor open" data-more="${c.id}" data-total="${extra}" aria-expanded="false">${svg('plus')}另有 ${extra} 条录音</button>`:''}${['v42','v5','phrase','v41'].includes(c.id)?`<button class="minor" data-compare="${c.id}">${svg('route')}同位置切换对比</button>`:''}</div>
  </article>`
 }
 by('entries').innerHTML=C.slice(0,-3).map(article).join('');
@@ -53,6 +72,14 @@ function more(c,expand){
 }
 const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('shown');observer.unobserve(e.target)}}),{rootMargin:'100px 0px'});
 all('.appear').forEach(el=>observer.observe(el));
+// Wait until a line clears the fixed player before revealing it.
+const dedicationObserver=new IntersectionObserver(entries=>{
+ for(const e of entries)if(e.isIntersecting){
+  e.target.classList.add('shown');
+  dedicationObserver.unobserve(e.target)
+ }
+},{rootMargin:'0px 0px -120px',threshold:.4});
+all('#c-seed .dedication span').forEach(line=>dedicationObserver.observe(line));
 const chapters=all('article'),rail=all('.navlist a'),navs=all('nav a');let rafScroll=0;
 function scrollUpdate(){
  rafScroll=0;const y=scrollY,h=innerHeight;by('topbar').classList.toggle('fill',y>30);by('progress').style.transform='scaleX('+Math.max(0,y/Math.max(1,document.documentElement.scrollHeight-h))+')';
@@ -62,13 +89,14 @@ function scrollUpdate(){
  if(y<h) $('.hero').style.transform='translateY('+(still?0:y*.19)+'px)'
 }
 addEventListener('scroll',()=>{if(!rafScroll)rafScroll=requestAnimationFrame(scrollUpdate)},{passive:true});scrollUpdate();
-function panel(which,title){['collection','paper','credits','changes'].forEach(s=>by(s).hidden=s!==which);by('dlgTitle').textContent=title;dlg.showModal();dlg.scrollTop=0}
+function panel(which,title){['collection','paper','credits','changes'].forEach(s=>by(s).hidden=s!==which);by('dlgTitle').textContent=title;if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
 by('close').onclick=()=>dlg.close();dlg.onclick=e=>{if(e.target===dlg&&e.clientX<dlg.getBoundingClientRect().left)dlg.close()};
-function poem(edition){
- by('editions').innerHTML=Object.keys(DB.lyrics).map((ed,i)=>`<button class="${ed===edition?'chosen':''}" data-poem="${ed}">${['最初手稿','V1 原词','V2 改写','V3 恢复'][i]}</button>`).join('');
- by('poem').textContent=typeset(DB.lyrics[edition]).split('\n').map((l,i)=>['原词','回归'].includes(edition)&&i&&i%4===0?'\n'+l:l).join('\n');panel('paper','歌词手稿')
-}
-by('lyrics').onclick=()=>poem('初稿');by('about').onclick=()=>panel('credits','关于这份手记');
+by('homeLyrics').onclick=()=>{
+ const lines=typeset(DB.lyrics).split('\n');
+ by('poem').textContent=lines.map((line,i)=>i && i%4===0 ? '\n'+line : line).join('\n');
+ panel('paper','歌词')
+};
+by('about').onclick=()=>panel('credits','关于这份手记');
 by('ver').innerHTML='<option value="">所有版本</option>'+C.map(c=>`<option value="${c.id}">${typeset(c.v)}</option>`).join('');
 const options={'全部':()=>true,'R03 器乐':t=>t.c==='r03','纯伴奏':t=>t.kind==='伴奏','钢琴与旋律':t=>['钢琴','旋律','新作'].includes(t.kind),'历史人声':t=>!!t.guide,'R01':t=>t.c==='new','第二稿':t=>t.c==='r02'};
 function list(){
@@ -107,9 +135,11 @@ function paint(){Instrumental.sync();Revision.sync();
  });
  all('.take').forEach(el=>{el.classList.toggle('on',el.dataset.study===selected);el.querySelector('svg').outerHTML=svg(el.dataset.study===active&&playing?'pause':'play')});
  by('nowtitle').textContent=typeset(t.title);
- const credit=t.guide?'AI 歌声合成　'+t.guide:t.bpm?t.bpm+' BPM　'+(t.c==='new'?S[t.id].tag:t.kind):'视频原声　出处待考';
- by('nowcredit').textContent=typeset(c.v+'　'+credit);
- by('playingInfo').title=by('nowtitle').textContent+'　'+by('nowcredit').textContent+'　点击返回创作记录';
+ const credit=t.guide?'AI 歌声合成　'+t.guide:t.bpm?t.bpm+' BPM　'+(t.c==='new'?S[t.id].tag:t.kind):t.kind;
+ const sub=by('nowcredit');
+ sub.hidden=active==='seed';
+ sub.textContent=sub.hidden?'':typeset(c.v+'　'+credit);
+ by('playingInfo').title=[by('nowtitle').textContent,sub.textContent,'点击返回创作记录'].filter(Boolean).join('　');
  by('sleeve').style.filter='hue-rotate('+(c.group*8-13)+'deg)';
  by('duration').textContent=time(Math.round(t.duration));by('start').innerHTML=svg(playing&&mode==='route'?'pause':'play')+(playing&&mode==='route'?'暂停连听':'从五个音听起');
  if(lastTrack!==active){
@@ -235,7 +265,6 @@ document.addEventListener('click',e=>{
  if(d.audio){if(dlg.open){dlg.close();setMode('single')}if(track[d.audio].c==='r03')by('r03').scrollIntoView();if(track[d.audio].c==='r02')by('r02').scrollIntoView();if(takes.includes(d.audio)){by('studio').scrollIntoView();selectTake(d.audio)}play(d.audio,entryPoint(d.audio),false)}
  if(d.mark)play(d.mark,+d.start);
  if(d.more)more(d.more,b.getAttribute('aria-expanded')!=='true');
- if(d.poem)poem(d.poem);
  if(d.filter){filt=d.filter;list();dlg.scrollTop=0}
  if(d.compare)compare(d.compare);
  if(d.study){if(mode==='route')setMode('single');play(d.study,0,false);if(by('roll').getBoundingClientRect().bottom>innerHeight-72||$('.bench').getBoundingClientRect().top<70)$('.bench').scrollIntoView({block:'start'})}

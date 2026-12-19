@@ -6,7 +6,7 @@
 @@css@@</style></head><body>
 <header id="topbar">
 <a class="brand" href="#home"><svg viewBox="0 0 44 36" width="39" height="36" aria-hidden="true"><path d="M2 19q5 7 10 1t10-5q6 1 10 6t10-1M1 24q6 5 11 0t10-4q6 0 10 5t11-1M10 16a12 12 0 0 1 24-1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="24" cy="10" r="2.4" fill="currentColor"/></svg><span>创作手记</span></a>
-<nav><a href="#home" class="on">序章</a><a href="#r03">新曲试听</a><a href="#story">创作历程</a></nav>
+<nav><a href="#home" class="on">序章</a><a href="#r03">新曲试听</a><button id="homeLyrics" aria-haspopup="dialog" aria-controls="drawer">歌词</button><a href="#story">创作历程</a></nav>
 <div class="tools"><button class="ico" id="motion" title="暂停画面动效" aria-label="暂停画面动效"></button><button class="pill" id="library"><i data-icon="list"></i>曲库<span id="num">@@num@@</span></button></div>
 <div id="progress"></div></header>
 <main>
@@ -46,7 +46,7 @@
 <div class="eyebrow">THE JOURNEY</div>
 <h2>创作历程</h2>
 <div class="navlist" id="navlist"></div>
-<button class="minor" id="feedback"><i data-icon="list"></i>修改意见索引</button><button class="minor" id="lyrics"><i data-icon="book"></i>歌词手稿</button>
+<button class="minor" id="feedback"><i data-icon="list"></i>修改意见索引</button>
 </div></aside>
 <div id="entries"></div></div>
 </section>
@@ -109,10 +109,10 @@
 <div class="extras"><button class="ico" id="loop" title="单曲播放　点击开启沿途连听" aria-label="沿途连听"><i data-icon="route"></i></button><button id="queue" class="ico" aria-label="全部曲目" title="全部曲目"><i data-icon="list"></i></button></div></section>
 <audio id="audio" preload="metadata"></audio>
 <div id="toast" role="status" aria-live="polite"></div>
-<dialog id="drawer"><div class="drawerhead"><h2 id="dlgTitle">曲库</h2><button class="ico" id="close" aria-label="关闭"><i data-icon="x"></i></button></div>
+<dialog id="drawer" aria-labelledby="dlgTitle"><div class="drawerhead"><h2 id="dlgTitle">曲库</h2><button class="ico" id="close" aria-label="关闭"><i data-icon="x"></i></button></div>
 <section id="collection"><div class="search"><i data-icon="search"></i><input type="search" id="query" placeholder="搜索版本 曲名或音色" aria-label="查找曲目"><select id="ver" aria-label="版本"></select></div>
 <div id="filters"></div><div id="results"></div><div id="songs"></div></section>
-<section id="paper"><div id="editions"></div><div id="poem"></div></section>
+<section id="paper"><div id="poem"></div></section>
 <section id="changes"></section>
 <section id="credits">
 @@credits@@

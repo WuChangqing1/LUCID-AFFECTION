@@ -48,6 +48,14 @@ def build(content, out, *, media=None, single=None):
         raise ValueError('Use a separate output directory')
     data = json.loads((content / 'data.json').read_text('utf-8'))
     fields = json.loads((content / 'copy.json').read_text('utf-8'))
+    # Older bundles store drafts in chronological order. Package only the
+    # final text, including in the embedded edition, without writing to source.
+    if isinstance(data['lyrics'], dict):
+        data['lyrics'] = next(reversed(data['lyrics'].values()), '')
+    if not isinstance(data['lyrics'], str) or not data['lyrics'].strip():
+        raise ValueError('Supply the final lyric text for the reading panel')
+    for chapter in data['chapters']:
+        chapter.pop('lyrics', None)
     validate(data, media)
     fields.update(
         database=json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/'),

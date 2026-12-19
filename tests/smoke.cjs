@@ -25,8 +25,17 @@ async function check(browser, filename) {
             DB.studies.n1.memo, by('takeMemo').textContent
         ]), ['甲 乙　丙', 'V1.2　0:08　C/E', true, '点击文字，试听时间轴定位。', '点击文字 试听时间轴定位']);
         assert.doesNotMatch(await page.locator('main').textContent(), /[。，、·“”《》]/);
+        await click('#homeLyrics');
+        assert.equal(await page.locator('dialog[open] #poem').textContent(), '排版测试');
+        assert.equal(await page.locator('#paper button, [data-poem]').count(), 0);
+        await page.keyboard.press('Escape');
+        assert.equal(await page.locator('[data-audio="seed"] small').count(), 0);
         await click('#mHero');
         await playing('r3a');
+        const pos = await page.evaluate(() => a.currentTime);
+        await click('#homeLyrics');
+        await page.waitForFunction(t => !a.paused && a.currentTime > t + .12, pos);
+        await click('#close');
         await click('[data-print=r3p]');
         await playing('r3p');
         await click('[data-part="4"]');
@@ -38,6 +47,9 @@ async function check(browser, filename) {
         await playing('n5');
         await click('#toggle');
         await page.setViewportSize({width: 390, height: 844});
+        await click('#homeLyrics');
+        assert(await page.locator('#poem').isVisible());
+        await click('#close');
         assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
         assert.deepEqual(errors, []);
         console.log('PASS', filename);
