@@ -93,9 +93,9 @@ def make(destination):
                         hookChar='测',positions=[0,1,2,3,4],rangeA='A',rangeB='B')
     copy=dict(**labels,intro='本地功能演示<br>低音量合成测试信号',contour='<div></div>',
               prologue='<div class="lines">测试时间轴</div>',study_intro='<h2>五个测试版本</h2>',
-              transition='<p>查看下一个阶段。</p>',duet_intro='<h2>同位置切换</h2>',
-              duet_help='<p>比较两个合成信号。</p>',tab='测试位置',outro='演示结束',
-              credits='<h3>演示数据</h3><p>测试音与空白样张均由本地生成。</p>',
+              transition='<p>查看下一个阶段</p>',duet_intro='<h2>同位置切换</h2>',
+              duet_help='<p>比较两个合成信号</p>',tab='测试位置',outro='演示结束',
+              credits='<h3>演示数据</h3><p>测试音与空白样张均由本地生成</p>',
               take4='<strong>信号 A<i></i></strong>',take5='<strong>信号 B<i></i></strong>',
               scene='区段 1',time='0:24',key='TEST')
     for name,n in [('tour',4),('cue',3)]:

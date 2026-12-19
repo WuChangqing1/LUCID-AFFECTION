@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#091326"><title>@@title@@ · R03 创作手记</title>
+<meta name="theme-color" content="#091326"><title>@@title@@　R03 创作手记</title>
 <style>
 @@css@@</style></head><body>
 <header id="topbar">
@@ -24,16 +24,16 @@
 </section>
 <section id="r03" aria-labelledby="pieceTitle">
 <div class="wrap">
-<div class="mHead"><div><div class="eyebrow">R03　/　INSTRUMENTAL　·　2026.12.19</div><h2 id="pieceTitle">@@piece@@</h2></div>
+<div class="mHead"><div><div class="eyebrow">R03　INSTRUMENTAL <time datetime="2026-12-19">2026年12月19日</time></div><h2 id="pieceTitle">@@piece@@</h2></div>
 <div class="mTools"><div class="mTabs" role="group" aria-label="同位置切换版本"><button data-print="r3a" aria-pressed="true">完整编曲</button><button data-print="r3p" aria-pressed="false">钢琴独奏</button></div><button class="minor" id="mPdf"><i data-icon="down"></i>钢琴谱</button></div></div>
 <div class="mPanel">
-<div class="mTop"><div><small id="mNumber">01 / 08</small><h3 id="mScene">@@scene@@</h3></div><p id="mNote"></p></div>
+<div class="mTop"><div><small id="mNumber"></small><h3 id="mScene">@@scene@@</h3></div><p id="mNote"></p></div>
 <div class="mLandscape"><canvas id="mStars" aria-hidden="true"></canvas><input type="range" id="mSweep" min="0" max="10000" value="0" step="1" aria-label="在旋律中跳转"></div>
-<div class="mFoot"><button id="mPlay" class="gold">播放</button><span id="mStamp">0:00　/　@@time@@</span><span id="mKey">@@key@@</span><span class="mGuide">金色标出五音　·　点画面跳转</span></div>
+<div class="mFoot"><button id="mPlay" class="gold">播放</button><span id="mStamp"><span id="mElapsed">0:00</span><span id="mDuration">@@time@@</span></span><span id="mKey">@@key@@</span><span class="mGuide">金色标出五音　点画面跳转</span></div>
 </div>
 <div class="mSegments" id="mBars" aria-label="按段落试听"></div>
 <div class="mFind"><div><b>五音的四次出现</b><small>每次从前一句开始听</small></div><div id="mFive" aria-label="从五音之前开始听"></div></div>
-<div class="mBack"><a class="toOrigin" href="#c-seed">故事 · 想法 · 动机 ↓</a><span>回听旧稿</span><a href="#r02">R02　@@take_a@@ / @@take_b@@ ↘</a><a href="#studio">R01　五版钢琴 ↘</a><a href="#story">全部创作历程 ↓</a></div>
+<div class="mBack"><a class="toOrigin" href="#c-seed">故事　想法　动机 ↓</a><span>回听旧稿</span><a href="#r02">R02　@@take_a@@　@@take_b@@ ↘</a><a href="#studio">R01　五版钢琴 ↘</a><a href="#story">全部创作历程 ↓</a></div>
 </div></section>
 
 <section id="story">
@@ -52,7 +52,7 @@
 </section>
 <section id="studio">
 <div class="wrap">
-<div class="studioHead appear"><div><div class="eyebrow">R01　PIANO STUDIES &nbsp; / &nbsp; 01 — 05</div>
+<div class="studioHead appear"><div><div class="eyebrow">R01　PIANO STUDIES　01 至 05</div>
 @@study_intro@@</div>
 <button class="outline" id="allnew"><i data-icon="play"></i>连听五版</button></div>
 <div class="bench appear">
@@ -63,16 +63,16 @@
 <div class="sheetBottom"><span><b></b>五音动机</span><span>点歌词可从该句听起</span><button class="minor" id="jumpMotif">只听五音附近<i data-icon="arrow"></i></button></div>
 </div>
 </div>
-<div id="lineTour"><div><b>同一句，连听五版</b><p>从 01 到 05 依次播放。再点一次停止。</p></div>
+<div id="lineTour"><div><b>同一句连听五版</b><p>从 01 到 05 依次播放　再点一次停止</p></div>
  <div id="tourbuttons"><button data-tour="0">@@tour0@@</button><button data-tour="1">@@tour1@@</button><button data-tour="2">@@tour2@@</button><button data-tour="3">@@tour3@@</button><button data-tour="4">五音出现处</button></div></div>
- <div id="choices"><span>这一遍，我想留下</span><div id="hearts"></div><button class="minor" id="export"><i data-icon="down"></i>保存试听笔记</button></div>
-<label class="note"><textarea id="comment" rows="2" placeholder="记下你想留住的一句，或哪一处还不够自然……" aria-label="试听笔记"></textarea></label>
-<p class="fine">偏好和笔记只保存在当前浏览器。下载笔记可带走这次选择。</p><div class="nextpart appear"><div class="eyebrow">2026.12.18　/　从 R01 到 R02</div>@@transition@@</div></div>
+ <div id="choices"><span>这一遍我想留下</span><div id="hearts"></div><button class="minor" id="export"><i data-icon="down"></i>保存试听笔记</button></div>
+<label class="note"><textarea id="comment" rows="2" placeholder="记下你想留住的一句 或还想改的地方" aria-label="试听笔记"></textarea></label>
+<p class="fine">偏好和笔记只保存在当前浏览器　下载笔记可带走这次选择</p><div class="nextpart appear"><div class="eyebrow"><time datetime="2026-12-18">2026年12月18日</time> 从 R01 到 R02</div>@@transition@@</div></div>
 </section>
 
 <section id="r02"><div class="wrap">
 <div class="studioHead appear">
-<div><div class="eyebrow">R02 &nbsp; / &nbsp; 2026.12.18</div>
+<div><div class="eyebrow">R02 <time datetime="2026-12-18">2026年12月18日</time></div>
 @@duet_intro@@</div>
 <a href="#studio" class="outline">回听 R01 五版 ↑</a>
 </div>
@@ -89,12 +89,12 @@
 <div id="rPrint" class="lyricBox"></div>
 <div class="rStatus"><span id="rNow"></span><span id="rChord"></span></div>
 <div id="rMusic"><svg viewBox="0 0 660 91" preserveAspectRatio="none" id="rNotes"></svg><div id="rCursor"></div></div>
-<div class="rBottom"><button id="rToggle" class="gold"></button><span>点歌词听这一句 · 点音符换位置</span><button id="rFive" class="minor">听钢琴五音<i data-icon="arrow"></i></button></div>
+<div class="rBottom"><button id="rToggle" class="gold"></button><span>点歌词听这一句　点音符换位置</span><button id="rFive" class="minor">听钢琴五音<i data-icon="arrow"></i></button></div>
 </div></div>
 <div class="compareBar"><span>@@tab@@</span><div class="seg"><button data-h="0">@@cue0@@</button><button data-h="1">@@cue1@@</button><button data-h="2">@@cue2@@</button></div></div>
 <div class="rHelp">@@duet_help@@</div>
-<label class="note"><textarea id="rComment" rows="2" aria-label="R02 试听笔记" placeholder="哪一处想跟着唱，哪一个字还来不及换气？"></textarea></label>
-<div class="rBottom"><span>R02 的笔记与 R01 分开保存在本机。</span><button class="minor" id="rExport"><i data-icon="down"></i>保存 R02 笔记</button></div>
+<label class="note"><textarea id="rComment" rows="2" aria-label="R02 试听笔记" placeholder="哪一处想跟着唱 哪个字还来不及换气"></textarea></label>
+<div class="rBottom"><span>R02 和 R01 的笔记分开保存在本机</span><button class="minor" id="rExport"><i data-icon="down"></i>保存 R02 笔记</button></div>
 </div></section>
 
 
@@ -106,11 +106,11 @@
 <div class="transport"><button class="ico" id="prev" title="上一首" aria-label="上一首"><i data-icon="prev"></i></button><button id="toggle" aria-label="播放"></button><button class="ico" id="next" title="下一首" aria-label="下一首"><i data-icon="next"></i></button></div>
 <div class="scrub"><time id="current">0:00</time><div id="wave"><canvas id="waveform"></canvas><input type="range" min="0" max="10000" value="0" aria-label="播放进度" id="seek"><span id="hoverTime"></span></div><time id="duration"></time></div>
 <div class="volume"><button id="mute" class="ico" aria-label="静音"></button><input type="range" min="0" max="1" step=".01" value=".86" id="volume" aria-label="音量"></div>
-<div class="extras"><button class="ico" id="loop" title="单曲播放，点击开启沿途连听" aria-label="沿途连听"><i data-icon="route"></i></button><button id="queue" class="ico" aria-label="全部曲目" title="全部曲目"><i data-icon="list"></i></button></div></section>
+<div class="extras"><button class="ico" id="loop" title="单曲播放　点击开启沿途连听" aria-label="沿途连听"><i data-icon="route"></i></button><button id="queue" class="ico" aria-label="全部曲目" title="全部曲目"><i data-icon="list"></i></button></div></section>
 <audio id="audio" preload="metadata"></audio>
 <div id="toast" role="status" aria-live="polite"></div>
 <dialog id="drawer"><div class="drawerhead"><h2 id="dlgTitle">曲库</h2><button class="ico" id="close" aria-label="关闭"><i data-icon="x"></i></button></div>
-<section id="collection"><div class="search"><i data-icon="search"></i><input type="search" id="query" placeholder="搜索版本、曲名、音色…" aria-label="查找曲目"><select id="ver" aria-label="版本"></select></div>
+<section id="collection"><div class="search"><i data-icon="search"></i><input type="search" id="query" placeholder="搜索版本 曲名或音色" aria-label="查找曲目"><select id="ver" aria-label="版本"></select></div>
 <div id="filters"></div><div id="results"></div><div id="songs"></div></section>
 <section id="paper"><div id="editions"></div><div id="poem"></div></section>
 <section id="changes"></section>

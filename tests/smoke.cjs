@@ -18,6 +18,13 @@ async function check(browser, filename) {
     try {
         await page.goto(pathToFileURL(path.resolve(__dirname, '..', filename)).href);
         assert.deepEqual(errors, []);
+        // Editorial spacing must not change source text, chord syntax or search.
+        assert.deepEqual(await page.evaluate(() => [
+            typeset('甲，乙。丙？'), typeset('V1.2　0:08　C/E'),
+            searchKey('A · B') === searchKey('A B'),
+            DB.studies.n1.memo, by('takeMemo').textContent
+        ]), ['甲 乙　丙', 'V1.2　0:08　C/E', true, '点击文字，试听时间轴定位。', '点击文字 试听时间轴定位']);
+        assert.doesNotMatch(await page.locator('main').textContent(), /[。，、·“”《》]/);
         await click('#mHero');
         await playing('r3a');
         await click('[data-print=r3p]');
