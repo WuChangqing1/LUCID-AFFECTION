@@ -1,0 +1,19 @@
+# Publish only code, tests and project documentation.
+*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/LICENSE
+!/requirements.txt
+!/build.py
+!/web/
+!/web/*.css
+!/web/*.js
+!/web/*.html.in
+!/tools/
+!/tools/*.py
+!/tests/
+!/tests/*.py
+!/tests/*.cjs
+!/docs/
+!/docs/*.md

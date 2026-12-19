@@ -1,0 +1,56 @@
+// Run after generating both demo outputs. No network access is needed.
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const {pathToFileURL} = require('node:url');
+const {chromium} = require('playwright');
+
+async function check(browser, filename) {
+    const page = await browser.newPage({reducedMotion: 'reduce'});
+    const errors = [];
+    page.setDefaultTimeout(6000);
+    page.on('pageerror', e => errors.push(e.message));
+    await page.route(/^https?:/, route => {
+        errors.push('Unexpected remote resource');
+        return route.abort();
+    });
+    const click = query => page.locator(query).first().click();
+    const playing = id => page.waitForFunction(id => active === id && !a.paused && a.currentTime > .05, id);
+    try {
+        await page.goto(pathToFileURL(path.resolve(__dirname, '..', filename)).href);
+        assert.deepEqual(errors, []);
+        await click('#mHero');
+        await playing('r3a');
+        await click('[data-print=r3p]');
+        await playing('r3p');
+        await click('[data-part="4"]');
+        await page.waitForFunction(() => a.currentTime >= 12);
+        await click('.mBack a[href="#r02"]');
+        await click('[data-version="5"]');
+        await playing('r5g');
+        await click('[data-mix=o]');
+        await playing('n5');
+        await click('#toggle');
+        await page.setViewportSize({width: 390, height: 844});
+        assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        assert.deepEqual(errors, []);
+        console.log('PASS', filename);
+    } catch (err) {
+        console.error(errors.slice(0, 3));
+        throw err;
+    } finally {
+        await page.close();
+    }
+}
+
+(async () => {
+    const browser = await chromium.launch({
+        executablePath: process.env.CHROME || undefined, headless: true,
+        args: ['--mute-audio', '--disable-background-networking', '--disable-gpu']
+    });
+    try {
+        await check(browser, 'dist/index.html');
+        await check(browser, 'local/demo.html');
+    } finally {
+        await browser.close();
+    }
+})().catch(err => {console.error(err.message.slice(0, 500)); process.exitCode = 1;});
