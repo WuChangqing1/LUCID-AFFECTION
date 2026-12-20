@@ -66,6 +66,9 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(source.read_bytes(), original)
         for document in [page, site / 'index.html']:
             output = document.read_text('utf-8')
+            cover = output.split('<div class="hero">', 1)[1].split('<div class="act">', 1)[0]
+            self.assertEqual(cover.split('<p>', 1)[1].split('</p>', 1)[0], '低音量合成测试信号')
+            self.assertIn('<h2 id="pieceTitle">播放器演示</h2>', output)
             self.assertNotIn('DRAFT_TO_EXCLUDE', output)
             self.assertNotIn('LEGACY_EDITION', output)
             self.assertIn('CURRENT_READING_TEXT', output)

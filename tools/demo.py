@@ -91,7 +91,7 @@ def make(destination):
     labels=dict(title='LUCID AFFECTION',piece='播放器演示',take_a='信号 A',take_b='信号 B')
     data['labels']=dict(**labels,notation0='校验',notation1='测试',motif='标记',hook='测试',
                         hookChar='测',positions=[0,1,2,3,4],rangeA='A',rangeB='B')
-    copy=dict(**labels,intro='本地功能演示<br>低音量合成测试信号',contour='<div></div>',
+    copy=dict(**labels,intro='低音量合成测试信号',contour='<div></div>',
               prologue='<div class="lines">测试时间轴</div>',study_intro='<h2>五个测试版本</h2>',
               transition='<p>查看下一个阶段</p>',duet_intro='<h2>同位置切换</h2>',
               duet_help='<p>比较两个合成信号</p>',tab='测试位置',outro='演示结束',
