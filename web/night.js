@@ -15,10 +15,28 @@ function star(c,x,y,r,color){c.fillStyle=color;c.beginPath();c.moveTo(x,y-r*1.5)
 function ellipse(c,x,y,rx,ry,angle,col,st=0,en=full){
  c.strokeStyle=col;c.beginPath();c.ellipse(x,y,rx,ry,angle,st,en);c.stroke()
 }
+let edition,sceneTime=0;
+const selector=skinPicker(canvas,()=>{
+ clearTimeout(resizeT);
+ scenery();
+ render(performance.now(),true);
+});
 function scenery(){
  seed=954431;w=canvas.clientWidth;h=canvas.clientHeight;d=Math.min(devicePixelRatio||1,1.7,2450/w);slim=w<641;
  canvas.width=back.width=Math.round(w*d);canvas.height=back.height=Math.round(h*d);
  [b,ctx].forEach(c=>c.setTransform(d,0,0,d,0,0));X=w*(slim?.744:.716);Y=h*(slim?.589:.383);H=h*(slim?.796:.712);R=Math.min(w*(slim?.126:.104),h*(slim?.092:.178));
+ sceneTime=0;edition=null;
+ if(selector.current!=='original'){
+  edition=seasonalCover(selector.current,{w,h,d,slim,ctx,b,back,rand,noise,pi,full,grad,glow,circle,star,ellipse});
+  return;
+ }
+ if(slim){
+  const actions=$('.act'),bottom=actions.offsetParent.offsetTop+actions.offsetTop+actions.offsetHeight;
+  if(bottom+R+13>Y){
+   R=Math.max(22,Math.min(R,(h*.728-bottom-14)/2));
+   Y=bottom+R+13;
+  }
+ }
  b.fillStyle=grad(b,0,H,[[0,'#060e23'],[.26,'#142344'],[.54,'#293f65'],[.76,'#657797'],[.9,'#bd9190'],[1,'#f6bb8a']]);b.fillRect(0,0,w,H+2);
  glow(b,X,H-h*.06,w*.51,'#ffab79',.63,.29);glow(b,X,Y,h*.55,'#fbb983',.34);
  // Broken cloud banks and a stream of scattered starlight.
@@ -121,11 +139,17 @@ function boat(x,y,u,t){
 }
 let last=0,wasStill=false;
 function draw(ts){
- requestAnimationFrame(draw);if(document.hidden||scrollY>h+50||(still&&wasStill)||ts-last<(slim?48:33))return;wasStill=still;last=ts;
+ requestAnimationFrame(draw);render(ts,false);
+}
+function render(ts,force){
+ if(!force&&(document.hidden||scrollY>h+50||(still&&wasStill)||ts-last<(slim?48:33)))return;
+ if(!still&&!wasStill&&!force)sceneTime+=Math.min(.1,(ts-last)/1000);
+ wasStill=still;last=ts;
  const t=still?1:ts*.001;let power=0;
  if(!still&&!a.paused){const tr=track[active];power=(tr.wave[Math.min(209,Math.floor(a.currentTime/tr.duration*210))]||0)/100}
  mouse+=(goal-mouse)*.05;mouseY+=(gy-mouseY)*.05;
  ctx.globalAlpha=1;ctx.drawImage(back,0,0,w,h);
+ if(edition){edition.paint(sceneTime,power,mouse,mouseY);return}
  for(const [x,y,s,p] of stars){ctx.globalAlpha=.46+.41*Math.sin(t*1.2+p);circle(ctx,x+mouse*3,y+mouseY*2,s*.84,'#fff3e3')}
  ctx.globalAlpha=1;
  for(let [x,y,r,p] of clouds)glow(ctx,x+Math.cos(t*.08+p)*w*.055,y,r,'#ffecd8',.078,.04);
@@ -151,6 +175,11 @@ function draw(ts){
  ctx.globalAlpha=1;
 }
 by('home').addEventListener('pointermove',e=>{if(!still){goal=e.clientX/w-.5;gy=e.clientY/h-.5}});
-let resizeT;addEventListener('resize',()=>{clearTimeout(resizeT);resizeT=setTimeout(()=>{scenery();wasStill=false},190)});
-scenery();requestAnimationFrame(draw)
+let resizeT;addEventListener('resize',()=>{clearTimeout(resizeT);resizeT=setTimeout(()=>{scenery();render(performance.now(),true)},190)});
+by('home').addEventListener('click',e=>{
+ if(still||!edition||e.target.closest('a,button,.sceneBar,.hero'))return;
+ const r=canvas.getBoundingClientRect();
+ edition.touch(e.clientX-r.left,e.clientY-r.top,sceneTime);
+});
+scenery();render(performance.now(),true);requestAnimationFrame(draw)
 })();

@@ -32,6 +32,15 @@ async function check(browser, filename) {
         assert.equal(await page.locator('[data-audio="seed"] small').count(), 0);
         await click('#mHero');
         await playing('r3a');
+        await click('nav a[href="#home"]');
+        const sceneTime = await page.evaluate(() => a.currentTime);
+        for (const skin of ['christmas', 'newyear', 'original']) {
+            await click('[data-scene=' + skin + ']');
+            assert.equal(await page.locator('#skins [aria-pressed=true]').getAttribute('data-scene'), skin);
+            assert.equal(await page.evaluate(() => document.documentElement.dataset.skin), skin);
+            assert.equal(await page.locator('.coverFade').count(), 0);
+        }
+        await page.waitForFunction(t => active === 'r3a' && !a.paused && a.currentTime > t + .05, sceneTime);
         const pos = await page.evaluate(() => a.currentTime);
         await click('#homeLyrics');
         await page.waitForFunction(t => !a.paused && a.currentTime > t + .12, pos);
@@ -47,6 +56,9 @@ async function check(browser, filename) {
         await playing('n5');
         await click('#toggle');
         await page.setViewportSize({width: 390, height: 844});
+        await click('nav a[href="#home"]');
+        await click('[data-scene=newyear]');
+        assert(await page.locator('#mobileMotion').isVisible());
         await click('#homeLyrics');
         assert(await page.locator('#poem').isVisible());
         await click('#close');

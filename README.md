@@ -20,6 +20,8 @@ python -m http.server 8000 --bind 127.0.0.1 --directory dist
 
 演示目录只在首次运行时创建。再次构建可直接运行第二条命令。需要新测试数据时，运行 `python tools/demo.py local/another`，再改用这个输入目录。
 
+首页可选择原版、圣诞和元旦皮肤。页面会记住上次手动选择。也可以在链接末尾加上 `?skin=original`、`?skin=christmas` 或 `?skin=newyear` 来指定打开时的场景。点节日封面的空白处会触发星光或烟花。星光按钮控制动效，初始状态跟随系统的减少动态效果设置。
+
 ## 手记与数据
 
 | 文件 | 用途 |
@@ -27,6 +29,9 @@ python -m http.server 8000 --bind 127.0.0.1 --directory dist
 | `web/index.html.in` | 页面结构和可替换的文案位置 |
 | `web/theme.css` | 响应式布局、颜色、动效和播放器样式 |
 | `web/night.js` | 用 Canvas 绘制封面，随播放和指针移动变化 |
+| `web/skins.css` 和 `web/seasons.js` | 三套配色、场景选择、湖面和播放器封面 |
+| `web/winter.js` | 极光、松树灯饰与雪景 |
+| `web/midnight.js` 和 `web/fireworks.js` | 钟盘、城市灯火、烟花与倒影 |
 | `web/journal.js` | 章节、曲库、分段试听、版本对比、谱面和本地笔记 |
 | `build.py` | 校验素材引用，构建目录版与内嵌音频版，可输出 SHA-256 清单 |
 

@@ -9,8 +9,16 @@ const route='seed replay v01A v01B v01C v02 v03 v09band v1back v2back v3back v4A
 const a=by('audio'),dlg=by('drawer'),num=n=>('0'+n).slice(-2),time=t=>Math.floor(t/60)+':'+num(Math.floor(t%60)),esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 let active='r3a',selected='n1',mode='single',serial=0,toastT=0,filt='全部',lastTrack='',currentLine=-2,previousNote=null,fragEnd=0;
 let still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-function motion(){document.documentElement.classList.toggle('still',still);by('motion').innerHTML=svg('motion');by('motion').style.opacity=still?.5:1;by('motion').setAttribute('aria-label',by('motion').title=still?'开启动效':'暂停画面动效')}
-motion();by('motion').onclick=()=>{still=!still;motion();tip(still?'已暂停画面动效':'画面动效已开启')};
+function motion(){
+ document.documentElement.classList.toggle('still',still);
+ for(const button of [by('motion'),by('mobileMotion')]){
+  button.innerHTML=svg('motion');button.style.opacity=still?.6:1;
+  button.setAttribute('aria-label',button.title=still?'开启动效':'暂停画面动效');
+ }
+}
+motion();by('motion').onclick=()=>{still=!still;motion()};
+by('mobileMotion').onclick=by('motion').onclick;
+matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',e=>{still=e.matches;motion()});
 function tip(s){by('toast').textContent=s;by('toast').classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>by('toast').classList.remove('show'),3000)}
 function mini(t){return `<svg class="miniwave" aria-hidden="true" viewBox="0 0 210 31" preserveAspectRatio="none" stroke="currentColor" stroke-width="1.5"><path d="${t.wave.map((y,i)=>i%3?'':`M${i} ${15.5-y*.14}v${y*.28}`).join('')}"/></svg>`}
 // Only style human-readable strings. Keep the manuscript, file exports,
@@ -191,7 +199,9 @@ function wave(t,progress){
  const canvas=by('waveform'),w=Math.max(1,canvas.clientWidth),h=canvas.clientHeight,f=Math.min(2,devicePixelRatio||1),ctx=canvas.getContext('2d');
  if(canvas.width!==Math.round(w*f)||canvas.height!==Math.round(h*f)){canvas.width=Math.round(w*f);canvas.height=Math.round(h*f)}
  ctx.setTransform(f,0,0,f,0,0);ctx.clearRect(0,0,w,h);let bars=Math.min(t.wave.length,Math.floor(w/3.8));
- for(let j=0;j<bars;j++){let x=j*w/bars,y=Math.max(2,(h-6)*t.wave[Math.floor(j*t.wave.length/bars)]/100);ctx.fillStyle=j/bars<=progress?'#f5c78d':'#66768e';ctx.fillRect(x,(h-y)/2,Math.max(1.5,w/bars*.5),y)}
+ const skin=document.documentElement.dataset.skin;
+ const tones=skin==='christmas'?['#ffda95','#67998d']:skin==='newyear'?['#ffc877','#a47686']:['#f5c78d','#66768e'];
+ for(let j=0;j<bars;j++){let x=j*w/bars,y=Math.max(2,(h-6)*t.wave[Math.floor(j*t.wave.length/bars)]/100);ctx.fillStyle=tones[j/bars<=progress?0:1];ctx.fillRect(x,(h-y)/2,Math.max(1.5,w/bars*.5),y)}
 }
 const positions=DB.labels.positions;let slot=-2,curMark='';
 function tick(force=false){
@@ -274,7 +284,7 @@ document.addEventListener('click',e=>{
 
 const Instrumental=(()=>{
  const data=DB.piece,tracks=['r3a','r3p'],dur=track.r3a.duration,main=by('mStars'),ctx=main.getContext('2d');
- let version='r3a',part=-2,stamp=-1,prevMix='',previous=-1,base=null;
+ let version='r3a',part=-2,stamp=-1,prevMix='',previous=-1,base=null,landscapeSkin;
  const own=()=>tracks.includes(active);
  const prompt=['第一次','再接一句','换个低音','最后一次'];
  const btn=(k,v)=>'<button type="button" data-'+k+'="'+v+'">';
@@ -292,13 +302,16 @@ const Instrumental=(()=>{
  function backdrop(w,h,pixel){
   ios.width=main.width;ios.height=main.height;
   const b=ios.getContext('2d');b.setTransform(pixel,0,0,pixel,0,0);
+  landscapeSkin=document.documentElement.dataset.skin;
+  const hills=landscapeSkin==='christmas'?['#568786','#3a7770','#215552','#15393d']:
+   landscapeSkin==='newyear'?['#945671','#7a4059','#5a2d4a','#401f36']:['#536d86','#3a5570','#273e5a','#1b3047'];
   const wash=b.createLinearGradient(0,0,0,h);
   wash.addColorStop(0,'rgba(51,86,113,0)');wash.addColorStop(.7,'rgba(95,137,167,.14)');wash.addColorStop(1,'rgba(140,143,173,0)');
   b.fillStyle=wash;b.fillRect(0,0,w,h);
   for(let j=0;j<170;j++){let x=(j*233.51)%w,y=(j*j*8.73+j*31.1)%h;
    b.fillStyle='rgba(214,231,255,'+(.09+(j%8)*.025)+')';b.fillRect(x,y,1.2,1.2)}
   for(let i=0;i<4;i++){
-   const hill=b.createLinearGradient(0,h*.24,0,h);hill.addColorStop(0,['#536d86','#3a5570','#273e5a','#1b3047'][i]);hill.addColorStop(1,'#0b1b2d55');
+   const hill=b.createLinearGradient(0,h*.24,0,h);hill.addColorStop(0,hills[i]);hill.addColorStop(1,'#0b1b2d55');
    b.fillStyle=hill;b.beginPath();b.moveTo(0,h);
    for(let x=0;x<=w+3;x+=3){
     let k=x/w,step=Math.floor(k*(data.curve.length-1));
@@ -324,7 +337,7 @@ const Instrumental=(()=>{
  function draw(t){
   const w=main.clientWidth,h=main.clientHeight,pixel=Math.min(2,window.devicePixelRatio||1);
   if(w<1||h<1)return;
-  if(!base||main.width!==Math.round(w*pixel)||main.height!==Math.round(h*pixel)){
+  if(!base||document.documentElement.dataset.skin!==landscapeSkin||main.width!==Math.round(w*pixel)||main.height!==Math.round(h*pixel)){
    main.width=Math.round(w*pixel);main.height=Math.round(h*pixel);backdrop(w,h,pixel)
   }
   stamp=t;
@@ -365,7 +378,7 @@ const Instrumental=(()=>{
   all('[data-print]').forEach(x=>x.setAttribute('aria-pressed',String(version===x.dataset.print)))
  }
  window.addEventListener('resize',()=>{stamp=-1;tick(a.currentTime||0)});
- return {sync,tick}
+ return {sync,tick,redraw:()=>draw(Math.max(0,stamp))}
 })();
 
 
