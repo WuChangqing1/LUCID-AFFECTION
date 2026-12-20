@@ -15,7 +15,7 @@ function star(c,x,y,r,color){c.fillStyle=color;c.beginPath();c.moveTo(x,y-r*1.5)
 function ellipse(c,x,y,rx,ry,angle,col,st=0,en=full){
  c.strokeStyle=col;c.beginPath();c.ellipse(x,y,rx,ry,angle,st,en);c.stroke()
 }
-let edition,sceneTime=0;
+let edition,moonlight,sceneTime=0;
 const selector=skinPicker(canvas,()=>{
  clearTimeout(resizeT);
  scenery();
@@ -25,7 +25,7 @@ function scenery(){
  seed=954431;w=canvas.clientWidth;h=canvas.clientHeight;d=Math.min(devicePixelRatio||1,1.7,2450/w);slim=w<641;
  canvas.width=back.width=Math.round(w*d);canvas.height=back.height=Math.round(h*d);
  [b,ctx].forEach(c=>c.setTransform(d,0,0,d,0,0));X=w*(slim?.744:.716);Y=h*(slim?.589:.383);H=h*(slim?.796:.712);R=Math.min(w*(slim?.126:.104),h*(slim?.092:.178));
- sceneTime=0;edition=null;
+ sceneTime=0;edition=null;moonlight=null;
  if(selector.current!=='original'){
   edition=seasonalCover(selector.current,{w,h,d,slim,ctx,b,back,rand,noise,pi,full,grad,glow,circle,star,ellipse});
   return;
@@ -125,6 +125,7 @@ function scenery(){
  clouds=[];for(let k=0;k<28;k++)clouds.push([rand()*w,H*(.79+.17*rand()),w*(.05+rand()*.17),rand()*full]);
  fire=[];for(let k=0;k<(slim?17:41);k++)fire.push([rand()*w,rand()*h,rand()*full,rand()*1.65+.4]);
  // Soft ink grain is static to avoid flashing in the sky.
+ moonlight=moonlitLake({w,h,d,X,Y,H,R,slim,b,back,c:ctx,grad,glow,star,ellipse,circle,rand,noise,pi,full});
  const pixels=b.getImageData(0,0,back.width,back.height),arr=pixels.data;
  for(let p=0;p<arr.length;p+=4){const v=(rand()+rand()-1)*9;arr[p]+=v;arr[p+1]+=v;arr[p+2]+=v}b.putImageData(pixels,0,0);
 }
@@ -145,11 +146,12 @@ function render(ts,force){
  if(!force&&(document.hidden||scrollY>h+50||(still&&wasStill)||ts-last<(slim?48:33)))return;
  if(!still&&!wasStill&&!force)sceneTime+=Math.min(.1,(ts-last)/1000);
  wasStill=still;last=ts;
- const t=still?1:ts*.001;let power=0;
+ const t=sceneTime;let power=0;
  if(!still&&!a.paused){const tr=track[active];power=(tr.wave[Math.min(209,Math.floor(a.currentTime/tr.duration*210))]||0)/100}
  mouse+=(goal-mouse)*.05;mouseY+=(gy-mouseY)*.05;
  ctx.globalAlpha=1;ctx.drawImage(back,0,0,w,h);
  if(edition){edition.paint(sceneTime,power,mouse,mouseY);return}
+ moonlight.sky(t,power,mouse,mouseY);
  for(const [x,y,s,p] of stars){ctx.globalAlpha=.46+.41*Math.sin(t*1.2+p);circle(ctx,x+mouse*3,y+mouseY*2,s*.84,'#fff3e3')}
  ctx.globalAlpha=1;
  for(let [x,y,r,p] of clouds)glow(ctx,x+Math.cos(t*.08+p)*w*.055,y,r,'#ffecd8',.078,.04);
@@ -159,15 +161,15 @@ function render(ts,force){
  }
  for(let [x,y,p,z] of spark){ctx.globalAlpha=.18+.15*Math.cos(t*.87+p);ctx.fillStyle='#a4c4e0';ctx.fillRect(x+5*Math.sin(t+p),y,z,.8)}
  ctx.globalAlpha=1;
- boat(X+w*(slim?.043:.068)+Math.sin(t*.16)*4,H+(slim?.078:.092)*h+Math.cos(t*.9)*.8,Math.max(.64,Math.min(1.25,w/1270)),t);
+ const vessel=moonlight.water(t,power);
+ boat(vessel.x,vessel.y,vessel.scale,t);
  // Two subtle arcs animate across the moon like a phonograph.
  ctx.lineWidth=.95;
  for(let k=0;k<2;k++){let r=R*(1.19+k*.27),ang=(k?-.05:-2.3)+.23*Math.cos(t*.13+k)+mouse*.065;
   ellipse(ctx,X,Y,r,r,0,'#ffedc28c',ang-.36,ang+.025);
   let x=X+r*Math.cos(ang),y=Y+r*Math.sin(ang);glow(ctx,x,y,12,'#ffd08c',.57);star(ctx,x,y,2.7+power,'#fff8de')
  }
- let meteor=(t+2)%17;
- if(meteor<1.2){const s=meteor/1.2,mx=w*(.49+.135*s),my=h*(.1+.134*s);let lg=ctx.createLinearGradient(mx-w*.1,my-h*.1,mx,my);lg.addColorStop(0,'transparent');lg.addColorStop(1,'#feebca');ctx.globalAlpha=Math.sin(s*pi);ctx.strokeStyle=lg;ctx.beginPath();ctx.moveTo(mx-w*.1,my-h*.1);ctx.lineTo(mx,my);ctx.stroke();circle(ctx,mx,my,1,'#fff3d2')}
+ moonlight.foreground(t,power,mouse,mouseY);
  for(const [x,y,p,r] of fire){ctx.globalAlpha=.12+.19*(1+Math.sin(p+t*.61))+power*.15;
   let px=x+Math.cos(p+t*.21)*23+mouse*14,py=y+Math.sin(t*.22+p)*18+mouseY*11;
   glow(ctx,px,py,5*r,'#efd19c',.3);circle(ctx,px,py,r*.8,'#ffdda7')
@@ -177,9 +179,9 @@ function render(ts,force){
 by('home').addEventListener('pointermove',e=>{if(!still){goal=e.clientX/w-.5;gy=e.clientY/h-.5}});
 let resizeT;addEventListener('resize',()=>{clearTimeout(resizeT);resizeT=setTimeout(()=>{scenery();render(performance.now(),true)},190)});
 by('home').addEventListener('click',e=>{
- if(still||!edition||e.target.closest('a,button,.sceneBar,.hero'))return;
+ if(still||e.target.closest('a,button,.sceneBar,.hero'))return;
  const r=canvas.getBoundingClientRect();
- edition.touch(e.clientX-r.left,e.clientY-r.top,sceneTime);
+ (edition||moonlight).touch(e.clientX-r.left,e.clientY-r.top,sceneTime);
 });
 scenery();render(performance.now(),true);requestAnimationFrame(draw)
 })();

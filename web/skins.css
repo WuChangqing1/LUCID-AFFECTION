@@ -95,7 +95,7 @@
  [data-skin]:not([data-skin=original]) .act{margin-top:clamp(18px,2vh,26px)}
 }
 @media(min-width:641px) and (max-width:759px) and (min-aspect-ratio:1/1){
- .hero p{max-width:49vw}
+ .hero p{max-width:49vw;letter-spacing:.08em;word-spacing:.46em}
  .act{gap:15px}
  .act .gold{padding-inline:15px}
 }
@@ -118,6 +118,7 @@
 @media(max-width:359px){
  .sceneBar{left:2.5%}
  .seedplot{width:20vw;right:3%}
+ #home .hero p{max-width:11em}
 }
 [data-skin=original] .sleeve canvas{display:none}
 html.changing *,html.changing *::before,html.changing *::after{transition:none!important}

@@ -62,7 +62,7 @@ def build(content, out, *, media=None, single=None):
         css='\n'.join((WEB / f).read_text('utf-8') for f in ('theme.css', 'skins.css')),
         player=(WEB / 'journal.js').read_text('utf-8'),
         cover='\n'.join((WEB / f).read_text('utf-8') for f in
-                        ('winter.js', 'fireworks.js', 'midnight.js', 'seasons.js', 'night.js')),
+                        ('winter.js', 'fireworks.js', 'midnight.js', 'seasons.js', 'moonlight.js', 'night.js')),
         num=str(len(data['tracks'])), inline='false', audio='',
     )
     template = (WEB / 'index.html.in').read_text('utf-8')

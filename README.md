@@ -29,6 +29,7 @@ python -m http.server 8000 --bind 127.0.0.1 --directory dist
 | `web/index.html.in` | 页面结构和可替换的文案位置 |
 | `web/theme.css` | 响应式布局、颜色、动效和播放器样式 |
 | `web/night.js` | 用 Canvas 绘制封面，随播放和指针移动变化 |
+| `web/moonlight.js` | 原版的星光、云影、飞鸟和湖面交互，按素材中的音符起点驱动星座 |
 | `web/skins.css` 和 `web/seasons.js` | 三套配色、场景选择、湖面和播放器封面 |
 | `web/winter.js` | 极光、松树灯饰与雪景 |
 | `web/midnight.js` 和 `web/fireworks.js` | 钟盘、城市灯火、烟花与倒影 |
