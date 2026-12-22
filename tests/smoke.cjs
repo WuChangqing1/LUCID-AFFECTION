@@ -4,6 +4,34 @@ const path = require('node:path');
 const {pathToFileURL} = require('node:url');
 const {chromium} = require('playwright');
 
+async function checkOpening(page, width) {
+    await page.setViewportSize({width, height: 844});
+    const result = await page.evaluate(() => {
+        const fixture = document.createElement('template');
+        fixture.innerHTML = opening({
+            lead: '示例', body: '在同一段文字里 放两句长短不同的话\n第二句短一些',
+            thought: '第一小节 是*起点*的标记\n下一段旋律 是*第二段*的标记',
+            motifIntro: '然后 回到最开始的那一小节', change: '结束'
+        });
+        const rows = [...fixture.content.querySelectorAll('.opening-line')];
+        const nodes = [...fixture.content.children];
+        document.querySelector('#c-seed').prepend(fixture.content);
+        const together = rows.every(row =>
+            row.offsetHeight < 1.5 * parseFloat(getComputedStyle(row).lineHeight)
+            && row.scrollWidth <= row.clientWidth);
+        const cols = rows.filter(row => row.querySelector('em')).map(row =>
+            ['.thought-end', 'em'].map(s => Math.round(row.querySelector(s).getBoundingClientRect().left)));
+        const words = rows.map(row => row.textContent);
+        nodes.forEach(node => node.remove());
+        return {together, cols, words};
+    });
+    assert.deepEqual(result.words, ['在同一段文字里 放两句长短不同的话', '第二句短一些',
+        '第一小节 是起点的标记', '下一段旋律 是第二段的标记', '然后 回到最开始的那一小节', '结束']);
+    assert(result.together, 'Opening lines wrapped or overflowed at ' + width);
+    assert.equal(result.cols.length, 2);
+    assert.deepEqual(result.cols[0], result.cols[1]);
+}
+
 async function check(browser, filename) {
     const page = await browser.newPage({reducedMotion: 'reduce'});
     const errors = [];
@@ -63,6 +91,7 @@ async function check(browser, filename) {
         assert(await page.locator('#poem').isVisible());
         await click('#close');
         assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        for (const width of [390, 320]) await checkOpening(page, width);
         assert.deepEqual(errors, []);
         console.log('PASS', filename);
     } catch (err) {

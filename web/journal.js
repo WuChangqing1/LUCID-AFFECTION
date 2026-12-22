@@ -46,13 +46,21 @@ function mark(id){return track[id].marks.map(([sec,label],k)=>`<button data-mark
 // breaks and emphasis, leaving the manuscript and timed lyrics untouched.
 function opening(c,heading='h4'){
  const label=title=>'<'+heading+' class="three">'+esc(title)+'</'+heading+'>';
- const paragraphs=text=>text.split('\n\n').map(stanza=>{
-  const lines=stanza.split('\n').map(line=>prose(line).replace(/\*([^*]+)\*/g,'<em>$1</em>'));
-  return '<p>'+lines.join('<br>')+'</p>'
+ const format=line=>prose(line).replace(/\*([^*]+)\*/g,'<em>$1</em>');
+ const paragraphs=(text,thought=false)=>text.split('\n\n').map(stanza=>{
+  const lines=stanza.split('\n').map(line=>{
+   // Only marked thoughts have two parts. Leave ordinary spaces in the prose.
+   const pair=thought && line.match(/^(\S+) (.*\*[^*]+\*.*)$/);
+   const content=pair
+    ? '<span class="thought-subject">'+prose(pair[1])+'</span> <span class="thought-end">'+format(pair[2])+'</span>'
+    : format(line);
+   return '<span class="opening-line">'+content+'</span>'
+  });
+  return '<p>'+lines.join('\n')+'</p>'
  }).join('');
  const dedication=(c.dedication||[]).map(line=>'<span>'+esc(line)+'</span>').join('');
  return label(c.lead)+paragraphs(c.body)
-  +label('想法')+paragraphs(c.thought)
+  +label('想法')+paragraphs(c.thought,true)
   +(c.quote?'<blockquote>'+prose(c.quote)+'</blockquote>':'')
   +label('动机')+(c.motifIntro?paragraphs(c.motifIntro):'')
   +'<div class="melody">'+DB.labels.notation0+'</div>'+paragraphs(c.change)
